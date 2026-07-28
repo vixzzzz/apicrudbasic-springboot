@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciador de Produtos</title>
+    <title>Gerenciador de Clientes</title>
     <style>
         :root {
             --bg-color: #121214;
@@ -14,6 +14,8 @@
             --primary-hover: #00875f;
             --danger: #f75a68;
             --danger-hover: #d93848;
+            --warning: #fba94c;
+            --warning-hover: #e0943f;
             --border: #29292e;
         }
 
@@ -116,11 +118,6 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            transition: transform 0.2s;
-        }
-
-        .product-item:hover {
-            border-color: #323238;
         }
 
         .product-info b {
@@ -133,6 +130,11 @@
             color: var(--text-muted);
             font-size: 0.85rem;
             margin-top: 4px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
         }
 
         .btn-delete {
@@ -151,6 +153,22 @@
             color: white;
         }
 
+        .btn-edit {
+            background-color: transparent;
+            color: var(--warning);
+            border: 1px solid var(--warning);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-edit:hover {
+            background-color: var(--warning);
+            color: white;
+        }
+
         .empty-message {
             text-align: center;
             color: var(--text-muted);
@@ -161,60 +179,60 @@
 <body>
 
     <div class="container">
-        <h1>📦 Controle de Produtos</h1>
+        <h1>👥 Controle de Clientes</h1>
 
-        <!-- Formulário de Cadastro -->
+        <!-- Formulário de Cadastro / Edição -->
         <div class="card">
-            <h2>Novo Produto</h2>
+            <h2 id="form-title">Novo Cliente</h2>
+            <input type="hidden" id="cliente-id">
             <div class="form-group">
-                <label>Nome do Produto</label>
-                <input type="text" id="nome" placeholder="Ex: Teclado Mecânico">
+                <label>Nome do Cliente</label>
+                <input type="text" id="nome" placeholder="Ex: Victor Emanuel">
             </div>
             <div class="form-group">
-                <label>Preço (R$)</label>
-                <input type="number" id="preco" step="0.01" placeholder="Ex: 250.00">
+                <label>Telefone</label>
+                <input type="text" id="telefone" placeholder="Ex: (35) 99999-9999">
             </div>
-            <div class="form-group">
-                <label>Quantidade em Estoque</label>
-                <input type="number" id="quantidade" placeholder="Ex: 15">
-            </div>
-            <button class="btn-primary" onclick="salvarProduto()">Cadastrar Produto</button>
+            <button class="btn-primary" id="btn-salvar" onclick="salvarCliente()">Cadastrar Cliente</button>
         </div>
 
-        <!-- Lista de Produtos -->
+        <!-- Lista de Clientes -->
         <div class="card">
-            <h2>Produtos Cadastrados</h2>
-            <ul id="lista-produtos" class="product-list">
+            <h2>Clientes Cadastrados</h2>
+            <ul id="lista-clientes" class="product-list">
                 <!-- Preenchido via JavaScript -->
             </ul>
         </div>
     </div>
 
     <script>
-        const API_URL = 'http://localhost:8080/crud';
+        const API_URL = 'http://localhost:8080/crud/clientes';
 
-        // Buscar e exibir produtos do banco
-        async function carregarProdutos() {
+        // Buscar e exibir clientes do banco
+        async function carregarClientes() {
             try {
                 const resposta = await fetch(API_URL);
-                const produtos = await resposta.json();
+                const clientes = await resposta.json();
                 
-                const lista = document.getElementById('lista-produtos');
+                const lista = document.getElementById('lista-clientes');
                 lista.innerHTML = '';
 
-                if (produtos.length === 0) {
-                    lista.innerHTML = '<li class="empty-message">Nenhum produto cadastrado ainda.</li>';
+                if (clientes.length === 0) {
+                    lista.innerHTML = '<li class="empty-message">Nenhum cliente cadastrado ainda.</li>';
                     return;
                 }
 
-                produtos.forEach(p => {
+                clientes.forEach(c => {
                     lista.innerHTML += `
                         <li class="product-item">
                             <div class="product-info">
-                                <b>${p.nome}</b>
-                                <span>R$ ${p.preco.toFixed(2)} &bull; Qtd: ${p.quantidade}</span>
+                                <b>${c.nome}</b>
+                                <span>Tel: ${c.telefone}</span>
                             </div>
-                            <button class="btn-delete" onclick="deletarProduto(${p.id})">Excluir</button>
+                            <div class="actions">
+                                <button class="btn-edit" onclick="preencherEdicao(${c.id}, '${c.nome}', '${c.telefone}')">Editar</button>
+                                <button class="btn-delete" onclick="deletarCliente(${c.id})">Excluir</button>
+                            </div>
                         </li>
                     `;
                 });
@@ -223,62 +241,87 @@
             }
         }
 
-        // Salvar produto usando a rota POST /crud/addprodutos
-        async function salvarProduto() {
+        // Salvar ou Atualizar cliente
+        async function salvarCliente() {
+            const id = document.getElementById('cliente-id').value;
             const nome = document.getElementById('nome').value;
-            const preco = document.getElementById('preco').value;
-            const quantidade = document.getElementById('quantidade').value;
+            const telefone = document.getElementById('telefone').value;
 
-            if (!nome || !preco || !quantidade) {
+            if (!nome || !telefone) {
                 alert('Por favor, preencha todos os campos!');
                 return;
             }
 
-            const produto = {
-                nome: nome,
-                preco: parseFloat(preco),
-                quantidade: parseInt(quantidade)
-            };
+            const cliente = { nome, telefone };
 
             try {
-                const resposta = await fetch(`${API_URL}/addprodutos`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(produto)
-                });
+                let resposta;
+                if (id) {
+                    // Modo Edição (PUT)
+                    resposta = await fetch(`${API_URL}/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cliente)
+                    });
+                } else {
+                    // Modo Criação (POST)
+                    resposta = await fetch(`${API_URL}/add`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cliente)
+                    });
+                }
 
                 if (resposta.ok) {
-                    document.getElementById('nome').value = '';
-                    document.getElementById('preco').value = '';
-                    document.getElementById('quantidade').value = '';
-                    carregarProdutos();
+                    limparFormulario();
+                    carregarClientes();
                 } else {
-                    alert('Erro ao salvar o produto.');
+                    alert('Erro ao salvar o cliente.');
                 }
             } catch (e) {
                 console.error('Erro na requisição:', e);
             }
         }
 
-        // Deletar produto usando a rota DELETE /crud/{id}
-        async function deletarProduto(id) {
+        // Preencher o formulário para edição
+        function preencherEdicao(id, nome, telefone) {
+            document.getElementById('cliente-id').value = id;
+            document.getElementById('nome').value = nome;
+            document.getElementById('telefone').value = telefone;
+            
+            document.getElementById('form-title').innerText = 'Editar Cliente';
+            document.getElementById('btn-salvar').innerText = 'Salvar Alterações';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Deletar cliente usando DELETE
+        async function deletarCliente(id) {
             try {
                 const resposta = await fetch(`${API_URL}/${id}`, {
                     method: 'DELETE'
                 });
 
                 if (resposta.ok) {
-                    carregarProdutos();
+                    carregarClientes();
                 } else {
-                    alert('Erro ao excluir o produto.');
+                    alert('Erro ao excluir o cliente.');
                 }
             } catch (e) {
                 console.error('Erro ao deletar:', e);
             }
         }
 
+        // Limpar inputs e resetar estado do form
+        function limparFormulario() {
+            document.getElementById('cliente-id').value = '';
+            document.getElementById('nome').value = '';
+            document.getElementById('telefone').value = '';
+            document.getElementById('form-title').innerText = 'Novo Cliente';
+            document.getElementById('btn-salvar').innerText = 'Cadastrar Cliente';
+        }
+
         // Carrega os dados assim que abre a página
-        carregarProdutos();
+        carregarClientes();
     </script>
 </body>
 </html>

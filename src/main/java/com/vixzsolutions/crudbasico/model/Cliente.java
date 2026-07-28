@@ -1,6 +1,6 @@
 package com.vixzsolutions.crudbasico.model;
 
-import jakarta.annotation.Generated;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,4 +23,6 @@ public class Cliente {
     private Long id;
     private String nome;
     private String telefone;
+
+    
 }

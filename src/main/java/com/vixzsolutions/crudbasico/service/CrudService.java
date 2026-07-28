@@ -2,6 +2,7 @@ package com.vixzsolutions.crudbasico.service;
 
 import java.util.List;
 
+import com.vixzsolutions.crudbasico.respository.ClienteRepository;
 import com.vixzsolutions.crudbasico.respository.ProdutoRepository;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ public class CrudService {
 
    @Autowired
    ProdutoRepository servicerep;
+   ClienteRepository servicecl;
 
 
     public Produto adicionarP(Produto p) {
@@ -26,5 +28,19 @@ public class CrudService {
     public List<Produto> mostrarP() {
         return servicerep.findAll();
     }
+
+    public Cliente adicionarC (Cliente c) {
+        return servicecl.save(c);
+    }
+
+    public void deletarC(Long c) {
+        servicecl.deleteById(c);
+    }
+
+    public List<Cliente> mostrarC() {
+        return servicecl.findAll();
+    }
+
+    
     
 }
