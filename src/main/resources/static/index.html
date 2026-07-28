@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Produtos</title>
+    <style>
+        :root {
+            --bg-color: #121214;
+            --card-bg: #202024;
+            --text-color: #e1e1e6;
+            --text-muted: #a8a8b3;
+            --primary: #00b37e;
+            --primary-hover: #00875f;
+            --danger: #f75a68;
+            --danger-hover: #d93848;
+            --border: #29292e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary);
+            font-size: 2rem;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+            margin-bottom: 30px;
+            border: 1px solid var(--border);
+        }
+
+        h2 {
+            font-size: 1.2rem;
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: var(--text-color);
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            background-color: #121214;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-color);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button.btn-primary {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button.btn-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .product-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .product-item {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 15px 20px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: transform 0.2s;
+        }
+
+        .product-item:hover {
+            border-color: #323238;
+        }
+
+        .product-info b {
+            font-size: 1.1rem;
+            color: var(--text-color);
+        }
+
+        .product-info span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: 4px;
+        }
+
+        .btn-delete {
+            background-color: transparent;
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+
+        .btn-delete:hover {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📦 Controle de Produtos</h1>
+
+        <!-- Formulário de Cadastro -->
+        <div class="card">
+            <h2>Novo Produto</h2>
+            <div class="form-group">
+                <label>Nome do Produto</label>
+                <input type="text" id="nome" placeholder="Ex: Teclado Mecânico">
+            </div>
+            <div class="form-group">
+                <label>Preço (R$)</label>
+                <input type="number" id="preco" step="0.01" placeholder="Ex: 250.00">
+            </div>
+            <div class="form-group">
+                <label>Quantidade em Estoque</label>
+                <input type="number" id="quantidade" placeholder="Ex: 15">
+            </div>
+            <button class="btn-primary" onclick="salvarProduto()">Cadastrar Produto</button>
+        </div>
+
+        <!-- Lista de Produtos -->
+        <div class="card">
+            <h2>Produtos Cadastrados</h2>
+            <ul id="lista-produtos" class="product-list">
+                <!-- Preenchido via JavaScript -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8080/crud';
+
+        // Buscar e exibir produtos do banco
+        async function carregarProdutos() {
+            try {
+                const resposta = await fetch(API_URL);
+                const produtos = await resposta.json();
+                
+                const lista = document.getElementById('lista-produtos');
+                lista.innerHTML = '';
+
+                if (produtos.length === 0) {
+                    lista.innerHTML = '<li class="empty-message">Nenhum produto cadastrado ainda.</li>';
+                    return;
+                }
+
+                produtos.forEach(p => {
+                    lista.innerHTML += `
+                        <li class="product-item">
+                            <div class="product-info">
+                                <b>${p.nome}</b>
+                                <span>R$ ${p.preco.toFixed(2)} &bull; Qtd: ${p.quantidade}</span>
+                            </div>
+                            <button class="btn-delete" onclick="deletarProduto(${p.id})">Excluir</button>
+                        </li>
+                    `;
+                });
+            } catch (erro) {
+                console.error('Erro ao conectar com a API:', erro);
+            }
+        }
+
+        // Salvar produto usando a rota POST /crud/addprodutos
+        async function salvarProduto() {
+            const nome = document.getElementById('nome').value;
+            const preco = document.getElementById('preco').value;
+            const quantidade = document.getElementById('quantidade').value;
+
+            if (!nome || !preco || !quantidade) {
+                alert('Por favor, preencha todos os campos!');
+                return;
+            }
+
+            const produto = {
+                nome: nome,
+                preco: parseFloat(preco),
+                quantidade: parseInt(quantidade)
+            };
+
+            try {
+                const resposta = await fetch(`${API_URL}/addprodutos`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(produto)
+                });
+
+                if (resposta.ok) {
+                    document.getElementById('nome').value = '';
+                    document.getElementById('preco').value = '';
+                    document.getElementById('quantidade').value = '';
+                    carregarProdutos();
+                } else {
+                    alert('Erro ao salvar o produto.');
+                }
+            } catch (e) {
+                console.error('Erro na requisição:', e);
+            }
+        }
+
+        // Deletar produto usando a rota DELETE /crud/{id}
+        async function deletarProduto(id) {
+            try {
+                const resposta = await fetch(`${API_URL}/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (resposta.ok) {
+                    carregarProdutos();
+                } else {
+                    alert('Erro ao excluir o produto.');
+                }
+            } catch (e) {
+                console.error('Erro ao deletar:', e);
+            }
+        }
+
+        // Carrega os dados assim que abre a página
+        carregarProdutos();
+    </script>
+</body>
+</html>
