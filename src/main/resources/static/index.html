@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciador de Clientes</title>
+    <title>Gerenciador - Produtos & Clientes</title>
     <style>
         :root {
             --bg-color: #121214;
@@ -14,8 +14,6 @@
             --primary-hover: #00875f;
             --danger: #f75a68;
             --danger-hover: #d93848;
-            --warning: #fba94c;
-            --warning-hover: #e0943f;
             --border: #29292e;
         }
 
@@ -31,14 +29,48 @@
 
         .container {
             width: 100%;
-            max-width: 700px;
+            max-width: 800px;
         }
 
         h1 {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             color: var(--primary);
-            font-size: 2rem;
+            font-size: 2.2rem;
+        }
+
+        /* Navegação por Abas */
+        .tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .tab-btn {
+            background-color: var(--card-bg);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .section-content {
+            display: none;
+        }
+
+        .section-content.active {
+            display: block;
         }
 
         .card {
@@ -103,13 +135,13 @@
             background-color: var(--primary-hover);
         }
 
-        .client-list {
+        .item-list {
             list-style: none;
             padding: 0;
             margin: 0;
         }
 
-        .client-item {
+        .item-card {
             background-color: var(--card-bg);
             border: 1px solid var(--border);
             padding: 15px 20px;
@@ -120,21 +152,16 @@
             align-items: center;
         }
 
-        .client-info b {
+        .item-info b {
             font-size: 1.1rem;
             color: var(--text-color);
         }
 
-        .client-info span {
+        .item-info span {
             display: block;
             color: var(--text-muted);
             font-size: 0.85rem;
             margin-top: 4px;
-        }
-
-        .actions {
-            display: flex;
-            gap: 8px;
         }
 
         .btn-delete {
@@ -153,22 +180,6 @@
             color: white;
         }
 
-        .btn-edit {
-            background-color: transparent;
-            color: var(--warning);
-            border: 1px solid var(--warning);
-            padding: 8px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-
-        .btn-edit:hover {
-            background-color: var(--warning);
-            color: white;
-        }
-
         .empty-message {
             text-align: center;
             color: var(--text-muted);
@@ -179,150 +190,233 @@
 <body>
 
     <div class="container">
-        <h1>👥 Controle de Clientes</h1>
+        <h1>⚡ Painel de Controle</h1>
 
-        <!-- Formulário de Cadastro / Edição -->
-        <div class="card">
-            <h2 id="form-title">Novo Cliente</h2>
-            <input type="hidden" id="cliente-id">
-            <div class="form-group">
-                <label>Nome do Cliente</label>
-                <input type="text" id="nome" placeholder="Ex: Victor Emanuel">
-            </div>
-            <div class="form-group">
-                <label>Telefone</label>
-                <input type="text" id="telefone" placeholder="Ex: (35) 99999-9999">
-            </div>
-            <button class="btn-primary" id="btn-salvar" onclick="salvarCliente()">Cadastrar Cliente</button>
+        <!-- Botões de Alternância -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="alternarAba('produtos')">📦 Produtos</button>
+            <button class="tab-btn" onclick="alternarAba('clientes')">👥 Clientes</button>
         </div>
 
-        <!-- Lista de Clientes -->
-        <div class="card">
-            <h2>Clientes Cadastrados</h2>
-            <ul id="lista-clientes" class="client-list">
-                <!-- Preenchido via JavaScript -->
-            </ul>
+        <!-- SEÇÃO DE PRODUTOS -->
+        <div id="secao-produtos" class="section-content active">
+            <div class="card">
+                <h2>Novo Produto</h2>
+                <div class="form-group">
+                    <label>Nome do Produto</label>
+                    <input type="text" id="prod-nome" placeholder="Ex: Teclado Mecânico">
+                </div>
+                <div class="form-group">
+                    <label>Preço (R$)</label>
+                    <input type="number" id="prod-preco" step="0.01" placeholder="Ex: 150.00">
+                </div>
+                <div class="form-group">
+                    <label>Quantidade em Estoque</label>
+                    <input type="number" id="prod-qtd" placeholder="Ex: 10">
+                </div>
+                <button class="btn-primary" onclick="salvarProduto()">Cadastrar Produto</button>
+            </div>
+
+            <div class="card">
+                <h2>Produtos Cadastrados</h2>
+                <ul id="lista-produtos" class="item-list">
+                    <!-- Preenchido via JS -->
+                </ul>
+            </div>
         </div>
+
+        <!-- SEÇÃO DE CLIENTES -->
+        <div id="secao-clientes" class="section-content">
+            <div class="card">
+                <h2>Novo Cliente</h2>
+                <div class="form-group">
+                    <label>Nome do Cliente</label>
+                    <input type="text" id="cli-nome" placeholder="Ex: Victor Emanuel">
+                </div>
+                <div class="form-group">
+                    <label>Telefone</label>
+                    <input type="text" id="cli-tel" placeholder="Ex: (35) 99999-9999">
+                </div>
+                <button class="btn-primary" onclick="salvarCliente()">Cadastrar Cliente</button>
+            </div>
+
+            <div class="card">
+                <h2>Clientes Cadastrados</h2>
+                <ul id="lista-clientes" class="item-list">
+                    <!-- Preenchido via JS -->
+                </ul>
+            </div>
+        </div>
+
     </div>
 
     <script>
-        const API_URL = 'http://localhost:8080/crud/clientes';
-        const API_ADD_URL = 'http://localhost:8080/crud/addclientes';
+        const API_BASE = 'http://localhost:8080/crud';
 
-        // Buscar e exibir clientes do banco
-        async function carregarClientes() {
+        // Alternar abas na interface
+        function alternarAba(aba) {
+            const btnProdutos = document.querySelector('.tabs button:nth-child(1)');
+            const btnClientes = document.querySelector('.tabs button:nth-child(2)');
+            const secProdutos = document.getElementById('secao-produtos');
+            const secClientes = document.getElementById('secao-clientes');
+
+            if (aba === 'produtos') {
+                btnProdutos.classList.add('active');
+                btnClientes.classList.remove('active');
+                secProdutos.classList.add('active');
+                secClientes.classList.remove('active');
+                carregarProdutos();
+            } else {
+                btnClientes.classList.add('active');
+                btnProdutos.classList.remove('active');
+                secClientes.classList.add('active');
+                secProdutos.classList.remove('active');
+                carregarClientesAPI();
+            }
+        }
+
+        // --- PRODUTOS ---
+        async function carregarProdutos() {
             try {
-                const resposta = await fetch(API_URL);
-                const clientes = await resposta.json();
-                
+                const res = await fetch(API_BASE); // Rota GET /crud[cite: 11]
+                const produtos = await res.json();
+                const lista = document.getElementById('lista-produtos');
+                lista.innerHTML = '';
+
+                if (produtos.length === 0) {
+                    lista.innerHTML = '<li class="empty-message">Nenhum produto cadastrado.</li>';
+                    return;
+                }
+
+                produtos.forEach(p => {
+                    lista.innerHTML += `
+                        <li class="item-card">
+                            <div class="item-info">
+                                <b>${p.nome}</b>
+                                <span>R$ ${p.preco ? p.preco.toFixed(2) : '0.00'} &bull; Qtd: ${p.quantidade}</span>
+                            </div>
+                            <button class="btn-delete" onclick="deletarProduto(${p.id})">Excluir</button>
+                        </li>
+                    `;
+                });
+            } catch (e) {
+                console.error('Erro ao buscar produtos:', e);
+            }
+        }
+
+        async function salvarProduto() {
+            const nome = document.getElementById('prod-nome').value;
+            const preco = document.getElementById('prod-preco').value;
+            const quantidade = document.getElementById('prod-qtd').value;
+
+            if (!nome || !preco || !quantidade) {
+                alert('Preencha todos os campos do produto!');
+                return;
+            }
+
+            const produto = { nome, preco: parseFloat(preco), quantidade: parseInt(quantidade) };
+
+            try {
+                const res = await fetch(`${API_BASE}/addprodutos`, { // Rota POST /crud/addprodutos[cite: 11]
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(produto)
+                });
+
+                if (res.ok) {
+                    document.getElementById('prod-nome').value = '';
+                    document.getElementById('prod-preco').value = '';
+                    document.getElementById('prod-qtd').value = '';
+                    carregarProdutos();
+                } else {
+                    alert('Erro ao cadastrar produto.');
+                }
+            } catch (e) {
+                console.error('Erro:', e);
+            }
+        }
+
+        async function deletarProduto(id) {
+            try {
+                const res = await fetch(`${API_BASE}/produtos/${id}`, { method: 'DELETE' }); // Rota DELETE /crud/produtos/{id}[cite: 11]
+                if (res.ok) carregarProdutos();
+                else alert('Erro ao deletar produto.');
+            } catch (e) {
+                console.error('Erro:', e);
+            }
+        }
+
+        // --- CLIENTES ---
+        async function carregarClientesAPI() {
+            try {
+                const res = await fetch(`${API_BASE}/clientes`); // Rota GET /crud/clientes[cite: 11]
+                const clientes = await res.json();
                 const lista = document.getElementById('lista-clientes');
                 lista.innerHTML = '';
 
                 if (clientes.length === 0) {
-                    lista.innerHTML = '<li class="empty-message">Nenhum cliente cadastrado ainda.</li>';
+                    lista.innerHTML = '<li class="empty-message">Nenhum cliente cadastrado.</li>';
                     return;
                 }
 
                 clientes.forEach(c => {
                     lista.innerHTML += `
-                        <li class="client-item">
-                            <div class="client-info">
+                        <li class="item-card">
+                            <div class="item-info">
                                 <b>${c.nome}</b>
                                 <span>Tel: ${c.telefone}</span>
                             </div>
-                            <div class="actions">
-                                <button class="btn-edit" onclick="preencherEdicao(${c.id}, '${c.nome}', '${c.telefone}')">Editar</button>
-                                <button class="btn-delete" onclick="deletarCliente(${c.id})">Excluir</button>
-                            </div>
+                            <button class="btn-delete" onclick="deletarCliente(${c.id})">Excluir</button>
                         </li>
                     `;
                 });
-            } catch (erro) {
-                console.error('Erro ao conectar com a API:', erro);
+            } catch (e) {
+                console.error('Erro ao buscar clientes:', e);
             }
         }
 
-        // Salvar ou Atualizar cliente
         async function salvarCliente() {
-            const id = document.getElementById('cliente-id').value;
-            const nome = document.getElementById('nome').value;
-            const telefone = document.getElementById('telefone').value;
+            const nome = document.getElementById('cli-nome').value;
+            const telefone = document.getElementById('cli-tel').value;
 
             if (!nome || !telefone) {
-                alert('Por favor, preencha todos os campos!');
+                alert('Preencha todos os campos do cliente!');
                 return;
             }
 
             const cliente = { nome, telefone };
 
             try {
-                let resposta;
-                if (id) {
-                    // Modo Edição (PUT) - Nota: Certifique-se de ter a rota PUT no seu Controller se for usar edição via API
-                    resposta = await fetch(`${API_URL}/${id}`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(cliente)
-                    });
-                } else {
-                    // Modo Criação (POST) apontando para /crud/addclientes conforme seu Controller
-                    resposta = await fetch(API_ADD_URL, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(cliente)
-                    });
-                }
-
-                if (resposta.ok) {
-                    limparFormulario();
-                    carregarClientes();
-                } else {
-                    alert('Erro ao salvar o cliente.');
-                }
-            } catch (e) {
-                console.error('Erro na requisição:', e);
-            }
-        }
-
-        // Preencher o formulário para edição
-        function preencherEdicao(id, nome, telefone) {
-            document.getElementById('cliente-id').value = id;
-            document.getElementById('nome').value = nome;
-            document.getElementById('telefone').value = telefone;
-            
-            document.getElementById('form-title').innerText = 'Editar Cliente';
-            document.getElementById('btn-salvar').innerText = 'Salvar Alterações';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // Deletar cliente usando DELETE /crud/clientes/{id}
-        async function deletarCliente(id) {
-            try {
-                const resposta = await fetch(`${API_URL}/${id}`, {
-                    method: 'DELETE'
+                const res = await fetch(`${API_BASE}/addclientes`, { // Rota POST /crud/addclientes[cite: 11]
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cliente)
                 });
 
-                if (resposta.ok) {
-                    carregarClientes();
+                if (res.ok) {
+                    document.getElementById('cli-nome').value = '';
+                    document.getElementById('cli-tel').value = '';
+                    carregarClientesAPI();
                 } else {
-                    alert('Erro ao excluir o cliente.');
+                    alert('Erro ao cadastrar cliente.');
                 }
             } catch (e) {
-                console.error('Erro ao deletar:', e);
+                console.error('Erro:', e);
             }
         }
 
-        // Limpar inputs e resetar estado do form
-        function limparFormulario() {
-            document.getElementById('cliente-id').value = '';
-            document.getElementById('nome').value = '';
-            document.getElementById('telefone').value = '';
-            document.getElementById('form-title').innerText = 'Novo Cliente';
-            document.getElementById('btn-salvar').innerText = 'Cadastrar Cliente';
+        async function deletarCliente(id) {
+            try {
+                const res = await fetch(`${API_BASE}/clientes/${id}`, { method: 'DELETE' }); // Rota DELETE /crud/clientes/{id}[cite: 11]
+                if (res.ok) carregarClientesAPI();
+                else alert('Erro ao deletar cliente.');
+            } catch (e) {
+                console.error('Erro:', e);
+            }
         }
 
-        // Carrega os dados assim que abre a página
-        carregarClientes();
+        // Inicializa carregando os produtos por padrão ao abrir a página
+        carregarProdutos();
     </script>
 </body>
 </html>

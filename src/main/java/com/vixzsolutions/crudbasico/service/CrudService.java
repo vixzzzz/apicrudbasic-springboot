@@ -14,6 +14,8 @@ public class CrudService {
 
    @Autowired
    ProdutoRepository servicerep;
+
+   @Autowired
    ClienteRepository servicecl;
 
 
