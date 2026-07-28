@@ -103,13 +103,13 @@
             background-color: var(--primary-hover);
         }
 
-        .product-list {
+        .client-list {
             list-style: none;
             padding: 0;
             margin: 0;
         }
 
-        .product-item {
+        .client-item {
             background-color: var(--card-bg);
             border: 1px solid var(--border);
             padding: 15px 20px;
@@ -120,12 +120,12 @@
             align-items: center;
         }
 
-        .product-info b {
+        .client-info b {
             font-size: 1.1rem;
             color: var(--text-color);
         }
 
-        .product-info span {
+        .client-info span {
             display: block;
             color: var(--text-muted);
             font-size: 0.85rem;
@@ -199,7 +199,7 @@
         <!-- Lista de Clientes -->
         <div class="card">
             <h2>Clientes Cadastrados</h2>
-            <ul id="lista-clientes" class="product-list">
+            <ul id="lista-clientes" class="client-list">
                 <!-- Preenchido via JavaScript -->
             </ul>
         </div>
@@ -207,6 +207,7 @@
 
     <script>
         const API_URL = 'http://localhost:8080/crud/clientes';
+        const API_ADD_URL = 'http://localhost:8080/crud/addclientes';
 
         // Buscar e exibir clientes do banco
         async function carregarClientes() {
@@ -224,8 +225,8 @@
 
                 clientes.forEach(c => {
                     lista.innerHTML += `
-                        <li class="product-item">
-                            <div class="product-info">
+                        <li class="client-item">
+                            <div class="client-info">
                                 <b>${c.nome}</b>
                                 <span>Tel: ${c.telefone}</span>
                             </div>
@@ -257,15 +258,15 @@
             try {
                 let resposta;
                 if (id) {
-                    // Modo Edição (PUT)
+                    // Modo Edição (PUT) - Nota: Certifique-se de ter a rota PUT no seu Controller se for usar edição via API
                     resposta = await fetch(`${API_URL}/${id}`, {
                         method: 'PUT',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(cliente)
                     });
                 } else {
-                    // Modo Criação (POST)
-                    resposta = await fetch(`${API_URL}/add`, {
+                    // Modo Criação (POST) apontando para /crud/addclientes conforme seu Controller
+                    resposta = await fetch(API_ADD_URL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify(cliente)
@@ -294,7 +295,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // Deletar cliente usando DELETE
+        // Deletar cliente usando DELETE /crud/clientes/{id}
         async function deletarCliente(id) {
             try {
                 const resposta = await fetch(`${API_URL}/${id}`, {
